@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Helper App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <header class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-graduation-cap text-3xl"></i>
+                    <h1 class="text-2xl font-bold">Student Helper</h1>
+                </div>
+                <div class="text-sm text-blue-100">
+                    <span id="current-date"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+    <nav class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto custom-scrollbar">
+                <button class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition-colors border-b-2 border-transparent hover:border-blue-600 whitespace-nowrap" data-tab="timetable">
+                    <i class="fas fa-calendar-alt mr-2"></i>Timetable
+                </button>
+                <button class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition-colors border-b-2 border-transparent hover:border-blue-600 whitespace-nowrap" data-tab="assignments">
+                    <i class="fas fa-tasks mr-2"></i>Assignments
+                </button>
+                <button class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition-colors border-b-2 border-transparent hover:border-blue-600 whitespace-nowrap" data-tab="attendance">
+                    <i class="fas fa-calendar-check mr-2"></i>Attendance
+                </button>
+                <button class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition-colors border-b-2 border-transparent hover:border-blue-600 whitespace-nowrap" data-tab="notes">
+                    <i class="fas fa-sticky-note mr-2"></i>Notes
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8">
+        <div id="timetable" class="tab-content active">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Weekly Timetable</h2>
+                <button onclick="showAddClassModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add Class
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 p-4" id="timetable-grid">
+                </div>
+            </div>
+        </div>
+
+        <div id="assignments" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Assignments & Deadlines</h2>
+                <button onclick="showAddAssignmentModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add Assignment
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="assignments-list">
+                </div>
+            </div>
+        </div>
+
+        <div id="attendance" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Attendance Tracker</h2>
+                <button onclick="showAddSubjectModal()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add Subject
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="subjects-list">
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Overall Statistics</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="attendance-stats">
+                </div>
+            </div>
+        </div>
+
+        <div id="notes" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">My Notes</h2>
+                <button onclick="showAddNoteModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add Note
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="notes-list">
+            </div>
+        </div>
+    </main>
+
+<div id="addClassModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md">
+        <h3 class="text-xl font-semibold mb-4">Add New Class</h3>
+        <form id="classForm" onsubmit="addClass(event)">
+            <div class="space-y-4">
+                <input type="text" name="subject" placeholder="Subject Name" class="w-full p-3 border rounded-lg" required>
+                <input type="text" name="teacher" placeholder="Teacher Name" class="w-full p-3 border rounded-lg">
+                <input type="time" name="time" class="w-full p-3 border rounded-lg" required>
+                <select name="day" class="w-full p-3 border rounded-lg" required>
+                    <option value="">Select Day</option>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                </select>
+                <input type="text" name="room" placeholder="Room Number" class="w-full p-3 border rounded-lg">
+            </div>
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="hideModal('addClassModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Add Class</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <div id="addAssignmentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold mb-4">Add New Assignment</h3>
+            <form id="assignmentForm" onsubmit="addAssignment(event)">
+                <div class="space-y-4">
+                    <input type="text" placeholder="Assignment Title" class="w-full p-3 border rounded-lg" required>
+                    <input type="text" placeholder="Subject" class="w-full p-3 border rounded-lg" required>
+                    <textarea placeholder="Description" class="w-full p-3 border rounded-lg" rows="3"></textarea>
+                    <input type="date" class="w-full p-3 border rounded-lg" required>
+                    <input type="time" class="w-full p-3 border rounded-lg" required>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="hideModal('addAssignmentModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">Add Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="addSubjectModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold mb-4">Add New Subject</h3>
+            <form id="subjectForm" onsubmit="addSubject(event)">
+                <div class="space-y-4">
+                    <input type="text" placeholder="Subject Name" class="w-full p-3 border rounded-lg" required>
+                    <input type="number" placeholder="Total Classes" class="w-full p-3 border rounded-lg" required min="1">
+                    <input type="number" placeholder="Attended Classes" class="w-full p-3 border rounded-lg" required min="0">
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="hideModal('addSubjectModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">Add Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="addNoteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold mb-4">Add New Note</h3>
+            <form id="noteForm" onsubmit="addNote(event)">
+                <div class="space-y-4">
+                    <input type="text" placeholder="Note Title" class="w-full p-3 border rounded-lg" required>
+                    <select class="w-full p-3 border rounded-lg">
+                        <option value="">Select Subject (Optional)</option>
+                        <option value="Math">Math</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Computer">Computer</option>
+                    </select>
+                    <textarea placeholder="Your notes here..." class="w-full p-3 border rounded-lg" rows="5" required></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="hideModal('addNoteModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Add Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+<script src="script.js"></script>
+</body>
+</html>
